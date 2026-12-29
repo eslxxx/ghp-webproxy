@@ -52,6 +52,7 @@ example.com {
 | `HOST` | `127.0.0.1` | 监听地址（仅 `python app.py` 时使用） |
 | `PORT` | `8090` | 监听端口 |
 | `COOKIE_SECURE` | `1` | 是否只通过 HTTPS 发送会话 Cookie |
+| `ALLOW_PRIVATE_TARGETS` | `0` | 设为 `1` 时允许解析到内网 IP 的目标；某些 PaaS 通过内部 DNS/代理出网时需要。会降低 SSRF 防护，仅在信任的部署环境中使用 |
 
 ## PaaS / 容器部署
 

@@ -23,14 +23,15 @@ import urllib.parse
 import requests
 from bs4 import BeautifulSoup
 from flask import (
-    Flask, Response, abort, redirect, render_template, request, session,
-    stream_with_context,
+    Flask, Response, abort, jsonify, redirect, render_template, request,
+    session, stream_with_context,
 )
 from werkzeug.exceptions import HTTPException
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 SECRET_KEY = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 COOKIE_SECURE = os.environ.get("COOKIE_SECURE", "1") != "0"
+ALLOW_PRIVATE_TARGETS = os.environ.get("ALLOW_PRIVATE_TARGETS", "0") == "1"
 HOST = os.environ.get("HOST", "127.0.0.1")
 PORT = int(os.environ.get("PORT", "8090"))
 DEFAULT_UA = (
@@ -85,6 +86,14 @@ def host_is_public(host):
     host = (host or "").strip().lower()
     if not host or host == "localhost" or host.endswith(".localhost") or host.endswith(".local"):
         return False
+    if ALLOW_PRIVATE_TARGETS:
+        try:
+            literal = ipaddress.ip_address(host.strip("[]"))
+            if literal.is_private or literal.is_loopback or literal.is_link_local:
+                return False
+        except ValueError:
+            pass
+        return True
     try:
         infos = socket.getaddrinfo(host, None)
     except OSError:
@@ -485,6 +494,37 @@ def go():
 @app.route("/healthz")
 def healthz():
     return {"ok": True}
+
+
+@app.route("/__debug/dns")
+def debug_dns():
+    host = request.args.get("host", "github.com")
+    try:
+        infos = socket.getaddrinfo(host, None)
+        out = [
+            {"family": str(i[0]), "type": str(i[1]), "sockaddr": str(i[4])}
+            for i in infos
+        ]
+    except Exception as e:
+        out = {"error": repr(e)}
+    return jsonify({
+        "host": host,
+        "infos": out,
+        "allow_private_targets": ALLOW_PRIVATE_TARGETS,
+        "proxy_env_keys": sorted(k for k in os.environ if "proxy" in k.lower()),
+    })
+
+
+@app.route("/__debug/check")
+def debug_check():
+    results = {}
+    for url in ("https://github.com/", "https://example.com/"):
+        try:
+            r = requests.get(url, timeout=15)
+            results[url] = {"status": r.status_code, "length": len(r.content)}
+        except Exception as e:
+            results[url] = {"error": repr(e)}
+    return jsonify(results)
 
 
 @app.route("/p/<path:ignored>", methods=["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"])
