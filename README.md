@@ -49,9 +49,31 @@ example.com {
 | 变量 | 默认 | 说明 |
 | --- | --- | --- |
 | `SECRET_KEY` | 随机生成 | Flask 会话签名密钥；生产环境请固定设置 |
-| `HOST` | `127.0.0.1` | 监听地址 |
+| `HOST` | `127.0.0.1` | 监听地址（仅 `python app.py` 时使用） |
 | `PORT` | `8090` | 监听端口 |
 | `COOKIE_SECURE` | `1` | 是否只通过 HTTPS 发送会话 Cookie |
+
+## PaaS / 容器部署
+
+启动命令（也写在 `start.sh` 和 `Procfile` 中）：
+
+```sh
+sh start.sh
+```
+
+等价于：
+
+```sh
+gunicorn -w 1 -k gthread --threads 16 \
+  -b "0.0.0.0:${PORT:-8090}" \
+  --no-control-socket app:app
+```
+
+- 平台如果设置了 `PORT`，会自动使用该端口；否则默认 `8090`。
+- 保持实例数 / worker 数为 1，因为会话保存在进程内存中。
+- 建议设置 `SECRET_KEY` 为固定的随机值；不设置也能启动，但每次重启后需要重新登录。
+- 平台提供 HTTPS 时保持 `COOKIE_SECURE=1`；纯 HTTP 调试可设为 `0`。
+- 也可以直接使用仓库里的 `Dockerfile` 构建容器。
 
 ## 部署提示
 
