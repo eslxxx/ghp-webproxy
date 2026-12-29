@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>网页代理</title>
+<style>
+:root{--bg:#f6f8fa;--card:#fff;--text:#1f2328;--muted:#656d76;--border:#d0d7de;--accent:#0969da}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+.wrap{max-width:640px;margin:0 auto;padding:64px 16px 24px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px}
+h1{font-size:22px;margin:0 0 6px}
+p{margin:6px 0}
+.muted{color:var(--muted);font-size:13px}
+form{display:flex;gap:8px;margin-top:16px}
+input{flex:1;min-width:0;padding:12px 14px;border:1px solid var(--border);border-radius:10px;font-size:15px;background:#fff;color:var(--text)}
+input:focus{outline:2px solid #0969da44;border-color:var(--accent)}
+button{padding:12px 20px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-size:15px;cursor:pointer}
+button:hover{background:#0860c4}
+.links{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
+.links a{color:var(--accent);font-size:13px;text-decoration:none}
+.links a:hover{text-decoration:underline}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>网页代理</h1>
+    <p class="muted">输入网址，直接打开。支持任意 http/https 网站；登录信息会经过本服务器。</p>
+    <form method="get" action="/go">
+      <input type="text" name="url" placeholder="https://github.com/login" autocomplete="off" autofocus required>
+      <button type="submit">打开</button>
+    </form>
+    <div class="links">
+      <a href="/go?url=https://github.com/">GitHub</a>
+      <a href="/go?url=https://github.com/login">GitHub 登录</a>
+      <a href="/go?url=https://www.baidu.com/">百度</a>
+    </div>
+    <p class="muted" style="margin-top:14px">也可以直接在地址栏输入：<code>https://你的域名/https://github.com/</code></p>
+  </div>
+  <footer>自建网页代理 · 不记录目标网站密码 · 但流量经过本服务器</footer>
+</div>
+</body>
+</html>
